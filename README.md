@@ -176,32 +176,22 @@ ATM26 is the main dataset for reproduction; ATM22 shares much of the same cohort
 
 </div>
 
-### Directory layout
+### Data organization
 
 ```text
-ASTRA-Net/
-├── src/
-│   ├── src_T1/                                 # Paper implementation
-│   ├── src_T2/                                 # Reference only
-│   ├── astra-airway/
-│   │   └── model/                              # Standalone checkpoints
-│   ├── Demo_inference_standalone_ver.ipynb
-│   ├── Demo_inference_pip_ver.ipynb
-│   └── preprocessing/
-├── data/
-│   ├── raw/
-│   │   ├── ATM22_TrainBatch1/
-│   │   │   └── TrainBatch1_CaseInfo.csv        # Case list for Preprocessing
-│   │   ├── ATM22_TrainBatch2/
-│   │   │   └── TrainBatch2_CaseInfo.csv        # Case list for Preprocessing
-│   │   ├── ATM26_Track1/
-│   │   │   ├── TrainBatch_CaseInfo.csv         # Case list for Preprocessing
-│   │   │   ├── imagesTr/ATM_615_0000.mha       # Original CT (download separately)
-│   │   │   └── labelsTr/ATM_615.mha            # Original GT (optional for Demo)
-│   │   └── ATM26_Enhanced/
-│   │       └── Shanghai_184_z_data.nii.gz-label.nrrd  # Same case as ATM_615
-│   └── Dataset/                                # Preprocessed data
-└── res/                                        # Results and Demo output
+data/
+├── raw/
+│   ├── ATM22_TrainBatch1/
+│   │   └── TrainBatch1_CaseInfo.csv
+│   ├── ATM22_TrainBatch2/
+│   │   └── TrainBatch2_CaseInfo.csv
+│   ├── ATM26_Track1/
+│   │   ├── TrainBatch_CaseInfo.csv
+│   │   ├── imagesTr/ATM_615_0000.mha    # Original CT (download separately)
+│   │   └── labelsTr/ATM_615.mha         # Original GT (optional for the demo)
+│   └── ATM26_Enhanced/
+│       └── Shanghai_184_z_data.nii.gz-label.nrrd  # Same case as ATM_615
+└── Dataset/                             # Preprocessed datasets
 ```
 
 <div align="justify">
@@ -231,13 +221,21 @@ Run preprocessing **from `src/`**. Process ATM22 source data and ATM26 Track 1 *
 </div>
 
 ```bash
-tput rmam
 cd src
-python -u preprocessing/Data_Processing_ATM22_1.py --GPU_NUM 0 --idx_s 0 --idx_n 20
-python -u preprocessing/Data_Processing_ATM22_2.py --GPU_NUM 0 --idx_s 0 --idx_n 20
-python -u preprocessing/Data_Processing_ATM26_Track_1.py --GPU_NUM 0 --idx_s 0 --idx_n 20
-python -u preprocessing/Data_Processing_ATM26_Enhanced.py --GPU_NUM 0 --idx_s 0 --idx_n 20
-tput smam
+
+# ATM22
+python -u preprocessing/Data_Processing_ATM22_1.py \
+    --GPU_NUM 0 --idx_s 0 --idx_n 20
+
+python -u preprocessing/Data_Processing_ATM22_2.py \
+    --GPU_NUM 0 --idx_s 0 --idx_n 20
+
+# ATM26
+python -u preprocessing/Data_Processing_ATM26_Track_1.py \
+    --GPU_NUM 0 --idx_s 0 --idx_n 20
+
+python -u preprocessing/Data_Processing_ATM26_Enhanced.py \
+    --GPU_NUM 0 --idx_s 0 --idx_n 20
 ```
 
 <div align="justify">
@@ -264,13 +262,31 @@ Phase 1 is trained first; Phase 2 uses the completed Phase 1 model
 </div>
 
 ```bash
-tput rmam
 cd src
-python -u src_T1/train.py --GPU_NUM 0 --name_dset Preset1 --name_model ASTRA_Net_phase_1 --epoch_load 0
-python -u src_T1/train.py --GPU_NUM 0 --name_dset Preset1 --name_model ASTRA_Net_phase_2 --epoch_load 0
-python -u src_T1/inference.py --GPU_NUM 0 --name_dset Preset1 --name_model ASTRA_Net_phase_2 --epoch_load -1
-python -u src_T1/evaluation.py --name_dset Preset1 --name_model ASTRA_Net_phase_2 --epoch_load -1
-tput smam
+
+# Phase 1 training
+python -u src_T1/train.py \
+    --GPU_NUM 0 --epoch_load 0 \
+    --name_dset Preset1 \
+    --name_model ASTRA_Net_phase_1
+
+# Phase 2 training
+python -u src_T1/train.py \
+    --GPU_NUM 0 --epoch_load 0 \
+    --name_dset Preset1 \
+    --name_model ASTRA_Net_phase_2
+
+# Inference
+python -u src_T1/inference.py \
+    --GPU_NUM 0 --epoch_load -1 \
+    --name_dset Preset1 \
+    --name_model ASTRA_Net_phase_2
+
+# Evaluation
+python -u src_T1/evaluation.py \
+    --epoch_load -1 \
+    --name_dset Preset1 \
+    --name_model ASTRA_Net_phase_2
 ```
 
 - [Training command notebook](src/Training_Shell_Script.ipynb): generate training and evaluation commands
@@ -290,24 +306,33 @@ It requires preprocessing with `Data_Processing_ATM26_Track_2.py` and a Track 1 
 ```text
 ASTRA-Net/
 ├── README.md
+├── fig/                                      # README figures
 ├── src/
-│   ├── astra-airway/                  # Pip inference package
+│   ├── astra-airway/                         # Inference package
+│   │   └── model/                            # Standalone checkpoints
+│   ├── common/                               # Shared datasets, losses, and utilities
+│   ├── src_T1/                               # Airway segmentation (Track 1)
+│   │   ├── networks/
+│   │   │   ├── network_ASTRA_Net.py          # ASTRA-Net architecture
+│   │   │   └── modules.py                    # Network modules
+│   │   ├── options/
+│   │   │   └── hyper_parameters.py           # Hyperparameters
+│   │   ├── runners/
+│   │   │   ├── runner_ASTRA_Net_phase_1.py   # Phase 1
+│   │   │   └── runner_ASTRA_Net_phase_2.py   # Phase 2
+│   │   ├── utils/                            # Metrics, inference, and visualization
+│   │   ├── train.py                          # Training script
+│   │   ├── inference.py                      # Inference script
+│   │   ├── evaluation.py                     # Evaluation script
+│   │   └── Evaluation.ipynb                  # Training curves and metrics
+│   ├── src_T2/                               # Anatomical labeling (Track 2)
+│   ├── preprocessing/                        # Dataset preprocessing
 │   ├── Demo_inference_standalone_ver.ipynb
 │   ├── Demo_inference_pip_ver.ipynb
 │   ├── Training_Shell_Script.ipynb
-│   ├── src_T1/                        # ASTRA-Net (Track 1)
-│   ├── src_T2/                        # Anatomical labeling (Track 2)
-│   └── preprocessing/                 # Dataset preprocessing
-├── data/
-│   ├── raw/
-│   │   ├── ATM22_TrainBatch1/
-│   │   │   └── TrainBatch1_CaseInfo.csv
-│   │   ├── ATM22_TrainBatch2/
-│   │   │   └── TrainBatch2_CaseInfo.csv
-│   │   └── ATM26_Track1/
-│   │       └── TrainBatch_CaseInfo.csv
-│   └── Dataset/                       # Preprocessed datasets
-└── res/                               # Experiment results
+│   └── requirements.txt                      # Research dependencies
+├── data/                                     # Raw and preprocessed data
+└── res/                                      # Experiment results and demo outputs
 ```
 
 <div align="justify">
