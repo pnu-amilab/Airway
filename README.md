@@ -221,13 +221,21 @@ Run preprocessing **from `src/`**. Process ATM22 source data and ATM26 Track 1 *
 </div>
 
 ```bash
-tput rmam
 cd src
-python -u preprocessing/Data_Processing_ATM22_1.py --GPU_NUM 0 --idx_s 0 --idx_n 20
-python -u preprocessing/Data_Processing_ATM22_2.py --GPU_NUM 0 --idx_s 0 --idx_n 20
-python -u preprocessing/Data_Processing_ATM26_Track_1.py --GPU_NUM 0 --idx_s 0 --idx_n 20
-python -u preprocessing/Data_Processing_ATM26_Enhanced.py --GPU_NUM 0 --idx_s 0 --idx_n 20
-tput smam
+
+# ATM22
+python -u preprocessing/Data_Processing_ATM22_1.py \
+    --GPU_NUM 0 --idx_s 0 --idx_n 20
+
+python -u preprocessing/Data_Processing_ATM22_2.py \
+    --GPU_NUM 0 --idx_s 0 --idx_n 20
+
+# ATM26
+python -u preprocessing/Data_Processing_ATM26_Track_1.py \
+    --GPU_NUM 0 --idx_s 0 --idx_n 20
+
+python -u preprocessing/Data_Processing_ATM26_Enhanced.py \
+    --GPU_NUM 0 --idx_s 0 --idx_n 20
 ```
 
 <div align="justify">
@@ -254,13 +262,31 @@ Phase 1 is trained first; Phase 2 uses the completed Phase 1 model
 </div>
 
 ```bash
-tput rmam
 cd src
-python -u src_T1/train.py --GPU_NUM 0 --name_dset Preset1 --name_model ASTRA_Net_phase_1 --epoch_load 0
-python -u src_T1/train.py --GPU_NUM 0 --name_dset Preset1 --name_model ASTRA_Net_phase_2 --epoch_load 0
-python -u src_T1/inference.py --GPU_NUM 0 --name_dset Preset1 --name_model ASTRA_Net_phase_2 --epoch_load -1
-python -u src_T1/evaluation.py --name_dset Preset1 --name_model ASTRA_Net_phase_2 --epoch_load -1
-tput smam
+
+# Phase 1 training
+python -u src_T1/train.py \
+    --GPU_NUM 0 --epoch_load 0 \
+    --name_dset Preset1 \
+    --name_model ASTRA_Net_phase_1
+
+# Phase 2 training
+python -u src_T1/train.py \
+    --GPU_NUM 0 --epoch_load 0 \
+    --name_dset Preset1 \
+    --name_model ASTRA_Net_phase_2
+
+# Inference
+python -u src_T1/inference.py \
+    --GPU_NUM 0 --epoch_load -1 \
+    --name_dset Preset1 \
+    --name_model ASTRA_Net_phase_2
+
+# Evaluation
+python -u src_T1/evaluation.py \
+    --epoch_load -1 \
+    --name_dset Preset1 \
+    --name_model ASTRA_Net_phase_2
 ```
 
 - [Training command notebook](src/Training_Shell_Script.ipynb): generate training and evaluation commands
