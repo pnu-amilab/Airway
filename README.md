@@ -176,32 +176,22 @@ ATM26 is the main dataset for reproduction; ATM22 shares much of the same cohort
 
 </div>
 
-### Directory layout
+### Data organization
 
 ```text
-ASTRA-Net/
-├── src/
-│   ├── src_T1/                                 # Paper implementation
-│   ├── src_T2/                                 # Reference only
-│   ├── astra-airway/
-│   │   └── model/                              # Standalone checkpoints
-│   ├── Demo_inference_standalone_ver.ipynb
-│   ├── Demo_inference_pip_ver.ipynb
-│   └── preprocessing/
-├── data/
-│   ├── raw/
-│   │   ├── ATM22_TrainBatch1/
-│   │   │   └── TrainBatch1_CaseInfo.csv        # Case list for Preprocessing
-│   │   ├── ATM22_TrainBatch2/
-│   │   │   └── TrainBatch2_CaseInfo.csv        # Case list for Preprocessing
-│   │   ├── ATM26_Track1/
-│   │   │   ├── TrainBatch_CaseInfo.csv         # Case list for Preprocessing
-│   │   │   ├── imagesTr/ATM_615_0000.mha       # Original CT (download separately)
-│   │   │   └── labelsTr/ATM_615.mha            # Original GT (optional for Demo)
-│   │   └── ATM26_Enhanced/
-│   │       └── Shanghai_184_z_data.nii.gz-label.nrrd  # Same case as ATM_615
-│   └── Dataset/                                # Preprocessed data
-└── res/                                        # Results and Demo output
+data/
+├── raw/
+│   ├── ATM22_TrainBatch1/
+│   │   └── TrainBatch1_CaseInfo.csv
+│   ├── ATM22_TrainBatch2/
+│   │   └── TrainBatch2_CaseInfo.csv
+│   ├── ATM26_Track1/
+│   │   ├── TrainBatch_CaseInfo.csv
+│   │   ├── imagesTr/ATM_615_0000.mha    # Original CT (download separately)
+│   │   └── labelsTr/ATM_615.mha         # Original GT (optional for the demo)
+│   └── ATM26_Enhanced/
+│       └── Shanghai_184_z_data.nii.gz-label.nrrd  # Same case as ATM_615
+└── Dataset/                             # Preprocessed datasets
 ```
 
 <div align="justify">
@@ -290,24 +280,33 @@ It requires preprocessing with `Data_Processing_ATM26_Track_2.py` and a Track 1 
 ```text
 ASTRA-Net/
 ├── README.md
+├── fig/                                      # README figures
 ├── src/
-│   ├── astra-airway/                  # Pip inference package
+│   ├── astra-airway/                         # Inference package
+│   │   └── model/                            # Standalone checkpoints
+│   ├── common/                               # Shared datasets, losses, and utilities
+│   ├── src_T1/                               # Airway segmentation (Track 1)
+│   │   ├── networks/
+│   │   │   ├── network_ASTRA_Net.py          # ASTRA-Net architecture
+│   │   │   └── modules.py                    # Network modules
+│   │   ├── options/
+│   │   │   └── hyper_parameters.py           # Hyperparameters
+│   │   ├── runners/
+│   │   │   ├── runner_ASTRA_Net_phase_1.py   # Phase 1
+│   │   │   └── runner_ASTRA_Net_phase_2.py   # Phase 2
+│   │   ├── utils/                            # Metrics, inference, and visualization
+│   │   ├── train.py                          # Training script
+│   │   ├── inference.py                      # Inference script
+│   │   ├── evaluation.py                     # Evaluation script
+│   │   └── Evaluation.ipynb                  # Training curves and metrics
+│   ├── src_T2/                               # Anatomical labeling (Track 2)
+│   ├── preprocessing/                        # Dataset preprocessing
 │   ├── Demo_inference_standalone_ver.ipynb
 │   ├── Demo_inference_pip_ver.ipynb
 │   ├── Training_Shell_Script.ipynb
-│   ├── src_T1/                        # ASTRA-Net (Track 1)
-│   ├── src_T2/                        # Anatomical labeling (Track 2)
-│   └── preprocessing/                 # Dataset preprocessing
-├── data/
-│   ├── raw/
-│   │   ├── ATM22_TrainBatch1/
-│   │   │   └── TrainBatch1_CaseInfo.csv
-│   │   ├── ATM22_TrainBatch2/
-│   │   │   └── TrainBatch2_CaseInfo.csv
-│   │   └── ATM26_Track1/
-│   │       └── TrainBatch_CaseInfo.csv
-│   └── Dataset/                       # Preprocessed datasets
-└── res/                               # Experiment results
+│   └── requirements.txt                      # Research dependencies
+├── data/                                     # Raw and preprocessed data
+└── res/                                      # Experiment results and demo outputs
 ```
 
 <div align="justify">
